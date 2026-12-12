@@ -1,6 +1,14 @@
 # Nhat ky loi Lab 5
 
 ## Loi trong rtl/mul16.sv (buoc 2)
+Quan sat dang song: 
+    Tai 35ns: bo nhan a=13, b=11
+    Tai 36ns, a va b thay doi ve 0
+    Tai canh len 45ns, mplier[0] =1 truoc canh nhung acc khong cong them 14
+    Den 195ns, ket qua p=0 thay vi 143
+Nguyen nhan do dung b[cnt] thay vi mplier[0], khien bo nhan phu thuoc vao du lieu dau vao da thay doi 
+Cach sua thay b[cnt] bang mplier[0]
+Vi Smoke Test giu nguyen du lieu dau vai a,b tron suot qua trinh tinh toan nen loi khong boc lo
 
 - Smoke test (make sim):
 - tb_mul16 (make sim TB_TOP=tb_mul16), dong LOI dau tien:

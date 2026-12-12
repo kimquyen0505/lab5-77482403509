@@ -40,7 +40,7 @@ module tb_mul16;
         end
         #1;
 
-        req_ready = 1'b0;
+        req_valid = 1'b0;
         r= $urandom;
 
         a=r[15:0];
