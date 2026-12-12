@@ -12,12 +12,13 @@
 
 | Ban | Smoke test (make bug N=..) | tb_mul16 (make bug N=.. TB_TOP=tb_mul16) |
 |-----|--------------------------------|------------------------------------------|
-| 1   |                                |                                          |
-| 2   |                                |                                          |
-| 3   |                                |                                          |
-| 4   |                                |                                          |
-| 5   |                                |                                          |
-
+| 1   | PASS                           |                                          |
+| 2   | PASS                           |                                          |
+| 3   | FAIL (93/206 phep sai)         |                                          |
+| 4   | FAIL (204/206 phep sai)        |                                          |
+| 5   | PASS                           |                                          |
+Smoke test chi phat hien 2/5 ban RTL loi
+Smoke test khong thu truong hop resp_ready va khong gui yeu cau moi khi bo nhan dang ban. Do do cac ban 1 2 5 van PASS 
 ## Ban 1
 
 - Dong LOI dau tien:
