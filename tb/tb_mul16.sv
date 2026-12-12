@@ -31,7 +31,21 @@ module tb_mul16;
     // ---------- Driver ----------
     // Dat a, b, req_valid = 1 roi giu nguyen den canh len co req_ready = 1.
     task automatic gui(input logic [W-1:0] x, input logic [W-1:0] y);
-        // TODO (buoc 2)
+        a=x;
+        b=y;
+        req_valid = 1'b1;
+        @(posedge clk);
+        while (!req_ready) begin
+            @(posedge clk);   // giu a, b, req_valid den canh co req_ready =1
+        end
+        #1;
+
+        req_ready = 1'b0;
+        r= $urandom;
+
+        a=r[15:0];
+        b=r[31:16];
+        n_gui = n_gui+1;
     endtask
 
     task automatic nghi(input int k);
@@ -46,8 +60,41 @@ module tb_mul16;
     logic [2*W-1:0] exp_q [0:MAXQ-1];   // hang doi vong: ket qua mong doi
     int             wr = 0, rd = 0;     // vi tri ghi, vi tri doc
 
-    // TODO (buoc 2): khoi always @(posedge clk) - nhan yeu cau, nhan ket qua, so sanh
+
+    always @(posedge clk) begin
+        if(!rst) begin
+            if (resp_valid && resp_ready) begin
+                if (rd == wr) begin
+                    errors = errors +1;
+                    if (errors <= 10) begin
+                        $display("LOI t=%0t: ket qua thua", $time);
+                    end
+
+                end else begin
+                    if (p !== exp_q[rd % MAXQ]) begin
+                        errors = errors +1;
+
+                        if (errors <= 10) begin
+                            $display("LOI t=%0t: ket qua thu %0d p=0x%h, mong doi 0x%h", $time, rd+1, p, exp_q[rd % MAXQ]);
+                        end
+                    end
+                    
+                    rd=rd+1;
+                end
+
+                n_nhan=n_nhan +1;
+            end
+
+            // Nhan yeu cau
+            if (req_valid && req_ready) begin
+                exp_q[wr % MAXQ] = {{W{1'b0}}, a} * {{W{1'b0}}, b};
+                wr=wr+1;
+            end
+        end
+    end
+
     // TODO (buoc 4): kiem tra giao thuc A1-A4 (trong cung khoi always)
+
     // TODO (buoc 5): dem do phu (trong cung khoi always)
 
     // ---------- Chuong trinh chinh ----------
