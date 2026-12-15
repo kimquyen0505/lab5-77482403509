@@ -66,3 +66,5 @@ Smoke test khong thu truong hop resp_ready va khong gui yeu cau moi khi bo nhan 
 - Tren dang song:
 - Gia thuyet:
 - Xac nhan:
+
+Do phu: backpressure 104, yeu cau phai cho 5213, b[15]=1 157, co so 0 3, 0xFFFF x 0xFFFF 1

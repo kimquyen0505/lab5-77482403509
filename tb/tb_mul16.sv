@@ -63,12 +63,17 @@ module tb_mul16;
     logic [2*W-1:0] exp_q [0:MAXQ-1];   // hang doi vong: ket qua mong doi
     int             wr = 0, rd = 0;     // vi tri ghi, vi tri doc
 
-
     logic [2*W-1:0] p_truoc;
     logic giu_truoc = 1'b0;
     logic rst_truoc = 1'b1;
     logic dang_tinh = 1'b0;
     int cho = 0;
+
+    int cov_bp =0;
+    int cov_cho =0;
+    int cov_b15 =0;
+    int cov_zero =0;
+    int cov_max =0;
 
     always @(posedge clk) begin
         if(!rst) begin
@@ -111,7 +116,14 @@ module tb_mul16;
                      cho=cho+1;
                  end
               end
-           
+
+            if (resp_valid && !resp_ready) begin
+                cov_bp = cov_bp + 1;
+            end
+
+            if (req_valid && !req_ready) begin
+                cov_cho = cov_cho +1;
+            end
 
             if (resp_valid && resp_ready) begin
                 if (rd == wr) begin
@@ -142,6 +154,19 @@ module tb_mul16;
 
                 cho =0;
                 dang_tinh=1'b1;
+
+                if (b[W-1]) begin
+                    cov_b15 = cov_b15 + 1;
+                end
+
+                if (a == '0 || b == '0) begin
+                    cov_zero = cov_zero + 1;
+                end
+
+                if (a == {W{1'b1}} && b == {W{1'b1}}) begin
+                    cov_max = cov_max + 1;
+                end
+
             end
             giu_truoc = resp_valid && !resp_ready;
             p_truoc = p;
@@ -151,7 +176,7 @@ module tb_mul16;
 
     // TODO (buoc 4): kiem tra giao thuc A1-A4 (trong cung khoi always)
 
-    // TODO (buoc 5): dem do phu (trong cung khoi always)
+
 
     // ---------- Chuong trinh chinh ----------
     int t;
@@ -185,7 +210,13 @@ module tb_mul16;
             t = t + 1;
         end
 
-        // TODO (buoc 5): in do phu va bao loi neu thieu
+        // In do phu va bao loi neu thieu
+        $display("Do phu: backpressure %0d, yeu cau phai cho %0d, b[15]=1 %0d, co so 0 %0d, 0xFFFF x 0xFFFF %0d",
+                 cov_bp, cov_cho, cov_b15, cov_zero, cov_max);
+        if (cov_bp == 0 || cov_cho == 0 || cov_b15 == 0 || cov_zero == 0 || cov_max == 0) begin
+            errors = errors + 1;
+            $display("LOI: THIEU DO PHU");
+        end
 
         if (n_gui != N + 8) begin
             errors = errors + 1;
