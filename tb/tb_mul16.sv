@@ -64,8 +64,55 @@ module tb_mul16;
     int             wr = 0, rd = 0;     // vi tri ghi, vi tri doc
 
 
+    logic [2*W-1:0] p_truoc;
+    logic giu_truoc = 1'b0;
+    logic rst_truoc = 1'b1;
+    logic dang_tinh = 1'b0;
+    int cho = 0;
+
     always @(posedge clk) begin
         if(!rst) begin
+            //A4
+            if (rst_truoc && !(req_ready && !resp_valid)) begin
+                errors = errors + 1;
+                if (errors <=10) begin
+                    $display("LOI A4 t=%0t: sau reset phai co req_ready = 1, resp_valid = 0", $time);
+                end
+            end
+
+            //A1
+            if (giu_truoc && !(resp_valid && p == p_truoc)) begin
+                errors = errors + 1;
+                if (errors <= 10) begin
+                    $display("LOI A1 t=%0t: dang bi giu ma resp_valid=%b, p=0x%h (canh truoc p=0x%h)", $time, resp_valid, p, p_truoc);
+                end
+             end
+
+             //A2
+             if (req_ready && resp_valid) begin
+                 errors = errors + 1;
+                 if (errors <= 10) begin
+                     $display("LOI A2 t=%0t: req_ready va resp_valid cung bang 1",$time);
+                 end
+             end
+            
+             //A3
+             if (dang_tinh) begin
+                 if (resp_valid) begin
+                     if (cho != W) begin
+                         errors = errors + 1;
+                         if (errors <= 10) begin
+                             $display("LOI A3 t=%0t: do tre %0d chu ky, dac ta la %0d",$time, cho, W);
+                         end
+                     end
+
+                     dang_tinh = 1'b0;
+                 end else begin
+                     cho=cho+1;
+                 end
+              end
+           
+
             if (resp_valid && resp_ready) begin
                 if (rd == wr) begin
                     errors = errors +1;
@@ -92,8 +139,14 @@ module tb_mul16;
             if (req_valid && req_ready) begin
                 exp_q[wr % MAXQ] = {{W{1'b0}}, a} * {{W{1'b0}}, b};
                 wr=wr+1;
+
+                cho =0;
+                dang_tinh=1'b1;
             end
+            giu_truoc = resp_valid && !resp_ready;
+            p_truoc = p;
         end
+        rst_truoc = rst;
     end
 
     // TODO (buoc 4): kiem tra giao thuc A1-A4 (trong cung khoi always)
